@@ -4,9 +4,9 @@ import { getPosterAbsolutePath } from "@/lib/posters/storage";
 
 export async function GET(
   _request: Request,
-  { params }: { params: { filename: string } }
+  { params }: { params: Promise<{ filename: string }> }
 ) {
-  const { filename } = params;
+  const { filename } = await params;
   if (filename.includes("..")) {
     return new NextResponse(null, { status: 400 });
   }

@@ -1,3 +1,4 @@
+/** @jest-environment node */
 import { resolvePixelRatio } from "@/lib/renderer/screenshot";
 
 describe("resolvePixelRatio", () => {

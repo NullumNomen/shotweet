@@ -2,7 +2,7 @@ services:
   shotweet:
     build: .
     ports:
-      - "3000:3000"
+      - "3031:3000"
     environment:
       POSTER_TTL_SECONDS: "3600"
       MAX_CONCURRENT_RENDERS: "2"
@@ -12,5 +12,12 @@ services:
     volumes:
       - posters:/app/tmp/posters
 
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
 volumes:
   posters:
