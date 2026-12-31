@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- `post` on poster assets: author, text, time and quoted tweet as plain data.
 - `hasVideo` on poster assets, and video/GIF preview frames (with a play mark) in the poster.
 - `POST /api/media` MultiMediaSaver-compatible endpoint: same path, request body, and `{ ok, assets[] }` envelope as MultiMediaSaver's `/api/media`, so iPhone Shortcuts wired for that project work against shotweet without changes. Returns a single-element `assets` array containing the rendered poster PNG.
 - Docker Compose image with Playwright Chromium and a persistent `tmp/posters` volume.

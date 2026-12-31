@@ -5,6 +5,14 @@ import { getPosterPublicUrl } from "@/lib/posters/storage";
 import { deleteRenderTweet, setRenderTweet } from "@/lib/renderer/cache";
 import { renderPosterImage } from "@/lib/renderer/screenshot";
 import { scrapeTweet } from "@/lib/scraper/twitter";
+import type { TweetData } from "@/lib/scraper/types";
+
+export type PosterPost = {
+  author: { name: string; handle: string };
+  text: string;
+  createdAt: string;
+  quoted?: PosterPost;
+};
 
 export type PosterAsset = {
   id: string;
@@ -23,7 +31,18 @@ export type PosterAsset = {
   type: "image";
   /** The tweet has a video or GIF; the poster only shows its preview frame. */
   hasVideo: boolean;
+  /** The words on the poster, for clients that cannot read the image. */
+  post: PosterPost;
 };
+
+function toPost(tweet: TweetData): PosterPost {
+  return {
+    author: { name: tweet.author.name, handle: tweet.author.handle },
+    text: tweet.body.text,
+    createdAt: tweet.createdAt,
+    ...(tweet.quoted ? { quoted: toPost(tweet.quoted) } : {}),
+  };
+}
 
 /**
  * Scrape `url`, render the poster, and return the asset payload shared by
@@ -53,5 +72,6 @@ async function build(url: string): Promise<PosterAsset> {
     provider: "twitter",
     type: "image",
     hasVideo: tweet.media.some((item) => item.isVideo),
+    post: toPost(tweet),
   };
 }

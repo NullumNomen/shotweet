@@ -81,6 +81,8 @@ describe("POST /api/media (MultiMediaSaver-compatible)", () => {
       type: "image",
       width: 1080,
       height: 2000,
+      hasVideo: false,
+      post: { author: { name: "Sam", handle: "sama" }, text: "Hello" },
     });
     expect(json.assets[0]!.id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
