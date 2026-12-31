@@ -53,7 +53,7 @@ function parseCompactNumber(raw: string): number {
   return Math.round(base * factor);
 }
 
-function readSchemaInteractionCounts(tweet: Element, inScope: (node: Element) => boolean): TweetData["stats"] {
+function readSchemaInteractionCounts(tweet: Element, inScope: (node: Element) => boolean): Required<TweetData["stats"]> {
   const stats = { replies: 0, retweets: 0, likes: 0, views: 0 };
   const typeMap: Record<string, keyof typeof stats> = {
     "https://schema.org/ReplyAction": "replies",

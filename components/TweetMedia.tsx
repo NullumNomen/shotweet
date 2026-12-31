@@ -2,10 +2,26 @@ import type { TweetData } from "@/lib/scraper/types";
 
 type MediaItem = TweetData["media"][number];
 
-function MediaImg({ alt, src }: { alt?: string; src: string }) {
-  return (
+export function MediaImg({ alt, src, isVideo }: Pick<MediaItem, "alt" | "src" | "isVideo">) {
+  const image = (
     // eslint-disable-next-line @next/next/no-img-element
     <img alt={alt ?? ""} className="h-auto w-full object-cover" src={src} />
+  );
+  if (!isVideo) return image;
+
+  return (
+    <div className="relative">
+      {image}
+      <svg
+        aria-label="video"
+        className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2"
+        role="img"
+        viewBox="0 0 96 96"
+      >
+        <circle cx="48" cy="48" fill="rgba(0,0,0,0.6)" r="46" stroke="white" strokeWidth="4" />
+        <path d="M39 30v36l30-18z" fill="white" />
+      </svg>
+    </div>
   );
 }
 
@@ -31,7 +47,7 @@ export default function TweetMedia({ media }: { media: TweetData["media"] }) {
   return (
     <div className="-mx-10 mt-3 flex flex-col gap-1 overflow-hidden">
       {images.map((m, i) => (
-        <MediaImg key={i} alt={m.alt} src={m.src} />
+        <MediaImg key={i} alt={m.alt} isVideo={m.isVideo} src={m.src} />
       ))}
     </div>
   );

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { withRenderSlot } from "@/lib/api/limiter";
+import { cleanupExpiredPosters } from "@/lib/posters/cleanup";
 import { getPosterPublicUrl } from "@/lib/posters/storage";
-import { setRenderTweet } from "@/lib/renderer/cache";
+import { deleteRenderTweet, setRenderTweet } from "@/lib/renderer/cache";
 import { renderPosterImage } from "@/lib/renderer/screenshot";
 import { scrapeTweet } from "@/lib/scraper/twitter";
 
@@ -19,6 +21,8 @@ export type PosterAsset = {
    * generated poster PNG.
    */
   type: "image";
+  /** The tweet has a video or GIF; the poster only shows its preview frame. */
+  hasVideo: boolean;
 };
 
 /**
@@ -26,10 +30,18 @@ export type PosterAsset = {
  * `/api/poster` and the MultiMediaSaver-compatible `/api/media`.
  */
 export async function buildPosterAsset(url: string): Promise<PosterAsset> {
+  return withRenderSlot(() => build(url));
+}
+
+async function build(url: string): Promise<PosterAsset> {
+  cleanupExpiredPosters().catch((error) => console.error("Poster cleanup failed:", error));
+
   const tweet = await scrapeTweet(url);
   const renderId = randomUUID();
   setRenderTweet(renderId, tweet);
-  const { filename, width, height } = await renderPosterImage(renderId);
+  const { filename, width, height } = await renderPosterImage(renderId).finally(() =>
+    deleteRenderTweet(renderId)
+  );
   return {
     id: renderId,
     sourceUrl: tweet.url,
@@ -40,5 +52,6 @@ export async function buildPosterAsset(url: string): Promise<PosterAsset> {
     height,
     provider: "twitter",
     type: "image",
+    hasVideo: tweet.media.some((item) => item.isVideo),
   };
 }

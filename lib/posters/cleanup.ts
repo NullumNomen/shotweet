@@ -26,10 +26,10 @@ export async function cleanupExpiredPosters(): Promise<void> {
   await Promise.all(
     entries.map(async (name) => {
       const fullPath = path.join(POSTERS_DIR, name);
-      const stat = await fs.stat(fullPath);
-      if (!stat.isFile()) return;
-      if (stat.mtimeMs < cutoffMs) {
-        await fs.unlink(fullPath);
+      // Another request may be cleaning up too, so a file can disappear in between.
+      const stat = await fs.stat(fullPath).catch(() => null);
+      if (stat?.isFile() && stat.mtimeMs < cutoffMs) {
+        await fs.rm(fullPath, { force: true });
       }
     })
   );

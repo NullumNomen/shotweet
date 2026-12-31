@@ -8,8 +8,9 @@ export type TweetData = {
   url: string;
   author: { name: string; handle: string; avatar: string; verified: boolean };
   body: { text: string; entities: TweetEntity[] };
-  media: { type: "image"; src: string; alt?: string }[];
-  stats: { replies: number; retweets: number; likes: number; views: number };
+  /** `isVideo` marks the preview frame of a video or GIF. */
+  media: { type: "image"; src: string; alt?: string; isVideo?: boolean }[];
+  stats: { replies: number; retweets?: number; likes: number; views?: number };
   createdAt: string;
   quoted?: TweetData;
 };

@@ -1,3 +1,4 @@
+import { MediaImg } from "@/components/TweetMedia";
 import type { TweetData } from "@/lib/scraper/types";
 
 export default function QuoteCard({ data }: { data: TweetData }) {
@@ -15,13 +16,7 @@ export default function QuoteCard({ data }: { data: TweetData }) {
       {images.length > 0 ? (
         <div className="flex flex-col gap-px border-t border-[#2f3336]">
           {images.map((m, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={i}
-              alt={m.alt ?? ""}
-              className="h-auto w-full object-cover"
-              src={m.src}
-            />
+            <MediaImg key={i} alt={m.alt} isVideo={m.isVideo} src={m.src} />
           ))}
         </div>
       ) : null}

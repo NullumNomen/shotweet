@@ -25,7 +25,7 @@ describe("playwright browser pool", () => {
 
   it("keeps the browser warm briefly and closes it after the idle timeout", async () => {
     const close = jest.fn().mockResolvedValue(undefined);
-    mockedLaunch.mockResolvedValue({ close } as never);
+    mockedLaunch.mockResolvedValue({ close, on: jest.fn() } as never);
 
     await withBrowser(async () => undefined);
 
@@ -40,7 +40,7 @@ describe("playwright browser pool", () => {
 
   it("reuses the browser when another task starts before the idle timeout", async () => {
     const close = jest.fn().mockResolvedValue(undefined);
-    mockedLaunch.mockResolvedValue({ close } as never);
+    mockedLaunch.mockResolvedValue({ close, on: jest.fn() } as never);
 
     await withBrowser(async () => undefined);
     await jest.advanceTimersByTimeAsync(500);

@@ -41,7 +41,13 @@ function scheduleIdleClose(): void {
 export function getBrowser(): Promise<Browser> {
   clearIdleTimer();
   if (!browserPromise) {
-    browserPromise = chromium.launch({ headless: true });
+    const launching = chromium.launch({ headless: true });
+    browserPromise = launching;
+    const forget = () => {
+      if (browserPromise === launching) browserPromise = null;
+    };
+    // Start afresh next time if Chromium fails to launch or crashes later.
+    launching.then((browser) => browser.on("disconnected", forget), forget);
   }
   return browserPromise;
 }

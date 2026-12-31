@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- `hasVideo` on poster assets, and video/GIF preview frames (with a play mark) in the poster.
 - `POST /api/media` MultiMediaSaver-compatible endpoint: same path, request body, and `{ ok, assets[] }` envelope as MultiMediaSaver's `/api/media`, so iPhone Shortcuts wired for that project work against shotweet without changes. Returns a single-element `assets` array containing the rendered poster PNG.
 - Docker Compose image with Playwright Chromium and a persistent `tmp/posters` volume.
 - `POST /api/poster` JSON API (tweet URL → PNG metadata), Playwright `renderPosterImage` screenshot to `tmp/posters/`, and `GET /posters/[filename]` for PNG download/preview.
@@ -31,6 +32,10 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Every request failed from servers where X answers 403 to logged-out visitors. Tweets are now read from the official embed page, with the tweet page as a fallback. The embed has no view count (and no repost count for the main tweet), so the poster hides counts it does not have, and long posts end with `…`.
+- Expired posters are now deleted, `MAX_CONCURRENT_RENDERS` now takes effect, and tweet data is released after each render.
+- Chromium is relaunched after a crash or a failed launch.
+- The verified badge had a broken shape.
 - Quote-tweet images were scraped but omitted from the PNG: `QuoteCard` now renders nested media inside the quote frame.
 - Excess empty space under short posters: removed the forced `min-h-[1350px]` 4:5 floor and footer `mt-auto` pin so canvas height follows content.
 - Scraping failed on X’s new logged-out status layout, which no longer renders `[data-testid="tweet"]`. The scraper now waits for `article[data-tweet-id]` as well, picks the focal tweet by status id (so parent/reply cards on the same page are ignored), and parses author/body/stats/media from schema.org microdata (`SocialMediaPosting` / `ImageObject` / `ViewAction`). Nested quote cards (no microdata) are parsed from the DOM, and their images are not attributed to the outer tweet. Legacy `data-testid` markup still works.

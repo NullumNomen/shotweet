@@ -8,15 +8,19 @@ export default function TweetStats({ stats }: { stats: TweetData["stats"] }) {
       <span>
         <span className="font-medium text-zinc-300">{formatCount(stats.replies)}</span> replies
       </span>
-      <span>
-        <span className="font-medium text-zinc-300">{formatCount(stats.retweets)}</span> reposts
-      </span>
+      {stats.retweets === undefined ? null : (
+        <span>
+          <span className="font-medium text-zinc-300">{formatCount(stats.retweets)}</span> reposts
+        </span>
+      )}
       <span>
         <span className="font-medium text-zinc-300">{formatCount(stats.likes)}</span> likes
       </span>
-      <span>
-        <span className="font-medium text-zinc-300">{formatCount(stats.views)}</span> views
-      </span>
+      {stats.views === undefined ? null : (
+        <span>
+          <span className="font-medium text-zinc-300">{formatCount(stats.views)}</span> views
+        </span>
+      )}
       <XLogoBadge className="ml-auto" />
     </div>
   );
